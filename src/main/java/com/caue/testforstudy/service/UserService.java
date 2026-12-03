@@ -4,10 +4,13 @@ import com.caue.testforstudy.dto.UserRequestDto;
 import com.caue.testforstudy.dto.UserResponseDto;
 import com.caue.testforstudy.entity.User;
 import com.caue.testforstudy.entitymapper.UserMapper;
+import com.caue.testforstudy.exceptions.UserAlreadyExistsException;
 import com.caue.testforstudy.exceptions.UserNotFoundException;
 import com.caue.testforstudy.repository.UserRepository;
+import jakarta.validation.ConstraintViolationException;
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -24,6 +27,10 @@ public class UserService {
     }
     public UserResponseDto save(UserRequestDto userRequestDto){
         User user = UserMapper.forEntity(userRequestDto);
+
+        if (userRepository.existsByEmail(userRequestDto.email())){
+            throw new UserAlreadyExistsException("Email already exists");
+        }
 
         User saved = userRepository.save(user);
 
