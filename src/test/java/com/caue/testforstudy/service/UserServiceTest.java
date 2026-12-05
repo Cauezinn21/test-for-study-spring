@@ -4,12 +4,14 @@ import com.caue.testforstudy.dto.UserRequestDto;
 import com.caue.testforstudy.dto.UserResponseDto;
 import com.caue.testforstudy.entity.User;
 import com.caue.testforstudy.entitymapper.UserMapper;
+import com.caue.testforstudy.exceptions.UserAlreadyExistsException;
 import com.caue.testforstudy.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.assertj.core.api.*;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
 import java.time.LocalDateTime;
 
@@ -25,32 +27,38 @@ class UserServiceTest {
     UserService userService;
 
     @Test
-    void shouldSaveUserWithSucess(){
+    void shouldSaveUserWithSuccess(){
+        LocalDateTime now = LocalDateTime.now();
+        UserRequestDto userRequestDto = new UserRequestDto("Cauê", "caue@gmail.com");
 
-        // Arrange guys
-        User user = User.builder()
-                .id(1L)
-                .name("Cauê")
-                .email("caue@gmail.com")
-                .created_at(LocalDateTime.of(2026, 11,23,18,45))
-                .build();
+        User user = User.builder().id(1L).name("Cauê").email("caue@gmail.com").created_at(now).build();
 
-        UserRequestDto userRequestDto = UserMapper.forRequest(user);
+        BDDMockito.given(userRepository.save(BDDMockito.any(User.class))).willReturn(user);
 
-        Mockito.when(userRepository.save(ArgumentMatchers.any(User.class))).thenReturn(user);
-        // Act beautifuls
-        UserResponseDto save = userService.save(userRequestDto);
+        UserResponseDto response = userService.save(userRequestDto);
 
-        // Assertions :
-        assertThat(save.name())
-                .isEqualTo("Cauê")
-                .isNotEmpty()
-                .isNotBlank();
+        assertThat(response.id()).isEqualTo(1L);
+        assertThat(response.name()).isEqualTo("Cauê");
+        assertThat(response.email()).isEqualTo("caue@gmail.com");
+        assertThat(response.created_at()).isEqualTo(now);
 
-        assertThat(save.id())
-                .isNotNull();
+        ArgumentCaptor<User> argumentCaptor = ArgumentCaptor.forClass(User.class);
+        BDDMockito.then(userRepository).should().save(argumentCaptor.capture());
 
+        assertThat(argumentCaptor.getValue().getName()).isEqualTo("Cauê");
+        assertThat(argumentCaptor.getValue().getEmail()).isEqualTo("caue@gmail.com");
     }
 
+    @Test
+    void shouldntSaveUserWithSuccess(){
+
+        UserRequestDto userRequestDto = new UserRequestDto("Cauê", "caue@gmail.com");
+
+        BDDMockito.when(userRepository.existsByEmail(BDDMockito.anyString())).thenReturn(true);
+
+        Assertions.assertThatThrownBy(()-> userService.save(userRequestDto))
+                .isInstanceOf(UserAlreadyExistsException.class)
+                .hasMessage("Email already exists");
+    }
 
 }

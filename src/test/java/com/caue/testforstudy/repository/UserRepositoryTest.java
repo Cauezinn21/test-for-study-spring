@@ -1,7 +1,9 @@
 package com.caue.testforstudy.repository;
 
 import com.caue.testforstudy.entity.User;
-import org.junit.jupiter.api.Assertions;
+import org.assertj.core.api.Assertions;
+import org.assertj.core.api.Assertions.*;
+import org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,11 +18,19 @@ class UserRepositoryTest {
     UserRepository userRepository;
 
     @Test
-    @DisplayName("Should save user in database")
-    void shouldSaveUser(){
-        User user = User.builder().name("Cauê").email("caue@gmail.com").build();
-        User save = userRepository.save(user);
+    void shouldSaveUserInRepository(){
+        User user = new User(null, "Cauê", "caue@gmail.com", null);
 
-        Assertions.assertEquals(save.getName(), user.getName());
+        User savedUser = userRepository.save(user);
+
+        Assertions.assertThat(savedUser.getId()).isEqualTo(1L);
+        Assertions.assertThat(savedUser.getName()).isEqualTo("Cauê");
+        Assertions.assertThat(savedUser.getEmail()).isEqualTo("caue@gmail.com");
+        Assertions.assertThat(savedUser.getCreated_at()).isNotNull();
+    }
+
+    @Test
+    void shouldntSaveUserInRepository(){
+
     }
 }
