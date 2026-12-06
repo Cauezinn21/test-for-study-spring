@@ -36,4 +36,17 @@ public class UserService {
 
         return UserMapper.forResponse(saved);
     }
+    public UserResponseDto update(Long id, UserRequestDto userRequestDto){
+
+        User user1 = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("User don't exist"));
+
+        user1.setName(userRequestDto.name());
+
+        user1.setEmail(userRequestDto.email());
+
+        User save = userRepository.save(user1);
+
+        return UserMapper.forResponse(save);
+
+    }
 }

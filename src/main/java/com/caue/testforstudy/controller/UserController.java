@@ -30,4 +30,13 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(userResponse);
     }
+    @PutMapping("/users/{id}")
+    public ResponseEntity<UserResponseDto> update(@PathVariable Long id, @RequestBody UserRequestDto userRequestDto){
+
+        UserResponseDto userResponseDto = userService.update(id, userRequestDto);
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(userResponseDto);
+
+    }
 }

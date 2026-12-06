@@ -2,9 +2,12 @@ package com.caue.testforstudy.controller;
 
 import com.caue.testforstudy.dto.UserRequestDto;
 import com.caue.testforstudy.dto.UserResponseDto;
+import com.caue.testforstudy.entity.User;
+import com.caue.testforstudy.entitymapper.UserMapper;
 import com.caue.testforstudy.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.BDDMockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.HttpStatus;
@@ -17,6 +20,7 @@ import java.time.LocalDateTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 
@@ -35,9 +39,12 @@ class UserControllerTest {
 
     UserResponseDto userResponseDto;
 
+    LocalDateTime now;
+
     @BeforeEach
     void setUp(){
         userResponseDto = new UserResponseDto(1L, "Cauê", "caue@gmail.com", LocalDateTime.of(2026, 11,25, 19, 45));
+        now = LocalDateTime.now();
     }
 
     @Test
@@ -87,5 +94,19 @@ class UserControllerTest {
 
         then(userService).should().findById(1L);
     }
+    @Test
+    void shouldUpdateUserInRepository(){
+        UserResponseDto userResponseDto1 = new UserResponseDto(1L, "Cauê", "kawexk@gmail.com", now );
+        UserRequestDto userRequestDto = new UserRequestDto("Cauê", "kawexk@gmail.com");
 
+        String requestJson = objectMapper.writeValueAsString(userRequestDto);
+        given(userService.update(1L, userRequestDto)).willReturn(userResponseDto1);
+
+        var request = mockMvcTester.put().uri("/users/{id}", 1L)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestJson);
+        assertThat(request).hasStatus(HttpStatus.OK)
+                .bodyJson()
+                .isEqualTo(objectMapper.writeValueAsString(userResponseDto1));
+    }
 }
