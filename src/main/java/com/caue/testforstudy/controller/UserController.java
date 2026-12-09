@@ -16,7 +16,7 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping("/users/{id}")
-    public ResponseEntity<UserResponseDto> findById(@PathVariable Long id){
+    public ResponseEntity<UserResponseDto> findById(@PathVariable Long id) throws InterruptedException {
 
         UserResponseDto userResponse = userService.findById(id);
 
@@ -39,4 +39,14 @@ public class UserController {
                 .body(userResponseDto);
 
     }
+
+    @DeleteMapping("/users/{id}")
+    public ResponseEntity<Void> deleteById(@PathVariable Long id){
+
+        userService.deleteById(id);
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .build();
+    }
+
 }

@@ -82,7 +82,7 @@ class UserControllerTest {
 
     }
     @Test
-    void shouldFindUserById(){
+    void shouldFindUserById() throws InterruptedException {
 
         given(userService.findById(1L)).willReturn(userResponseDto);
 
