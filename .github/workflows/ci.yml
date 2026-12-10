@@ -1,0 +1,39 @@
+name: CI - Unit, Slice and Integration Tests 
+
+on:                                                                                                                                                                           
+      push:                                                                                                                                                                       
+        branches: [ main ]                                                                                                                                                        
+      pull_request:                                                                                                                                                               
+        branches: [ main ]                                                                                                                                                        
+                                                                                                                                                                                  
+jobs:                                                                                                                                                                         
+      build-and-test:                                                                                                                                                             
+        name: Build & Verify (Unit + IT)                                                                                                                                          
+        runs-on: ubuntu-latest                                                                                                                                                    
+                                                                                                                                                                                  
+        steps:                                                                                                                                                                    
+          - name: Checkout repository                                                                                                                                             
+            uses: actions/checkout@v4                                                                                                                                             
+                                                                                                                                                                                  
+          - name: Set up JDK 25                                                                                                                                                   
+            uses: actions/setup-java@v4                                                                                                                                           
+            with:                                                                                                                                                                 
+              java-version: '25'                                                                                                                                                  
+              distribution: 'temurin'                                                                                                                                             
+              cache: 'maven'                                                                                                                                                      
+                                                                                                                                                                                  
+          - name: Ensure mvnw is executable                                                                                                                                       
+            run: chmod +x mvnw                                                                                                                                                    
+                                                                                                                                                                                  
+          - name: Run unit and slice tests (Surefire)                                                                                                                             
+            run: ./mvnw -B test                                                                                                                                                   
+                                                                                                                                                                                  
+          - name: Run integration tests and verify build (Failsafe + JaCoCo)                                                                                                      
+            run: ./mvnw -B verify                                                                                                                                                 
+                                                                                                                                                                                  
+          - name: Upload JaCoCo coverage report                                                                                                                                   
+            if: always()                                                                                                                                                          
+            uses: actions/upload-artifact@v4                                                                                                                                      
+            with:                                                                                                                                                                 
+              name: jacoco-report                                                                                                                                                 
+              path: target/site/jacoco
