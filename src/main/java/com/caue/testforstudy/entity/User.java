@@ -30,4 +30,5 @@ public class User {
     public void prePersist(){
         this.created_at = LocalDateTime.now();
     }
+
 }
