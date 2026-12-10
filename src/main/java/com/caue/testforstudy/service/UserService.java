@@ -20,12 +20,10 @@ public class UserService {
 
     private final UserRepository userRepository;
 
-    @Transactional
-    public UserResponseDto findById(Long id) throws InterruptedException {
+
+    public UserResponseDto findById(Long id) {
 
         User user = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("User don't exist"));
-
-        Thread.sleep(5000);
 
         return UserMapper.forResponse(user);
     }
@@ -41,7 +39,7 @@ public class UserService {
         return UserMapper.forResponse(saved);
     }
 
-    @Transactional
+    @Transactional(rollbackOn = Exception.class)
     public UserResponseDto update(Long id, UserRequestDto userRequestDto){
 
         User user1 = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("User don't exist"));
@@ -50,10 +48,9 @@ public class UserService {
 
         user1.setEmail(userRequestDto.email());
 
-        User save = userRepository.save(user1);
+        UserMapper.forResponse(user1);
 
-        return UserMapper.forResponse(save);
-
+        return UserMapper.forResponse(user1);
     }
 
     public void deleteById(Long id){
